@@ -125,9 +125,14 @@ def test_document_list_follows_access_rights(services):
 
 @pytest.mark.req("NFR-OBS-02")
 def test_health_and_readiness(services):
+    from scripts.seed import DOCS
+
     client = client_for(services)
     assert client.get("/healthz").json()["status"] == "ok"
-    assert client.get("/readyz").json() == {"status": "ready", "documents": 8}
+    assert client.get("/readyz").json() == {
+        "status": "ready",
+        "documents": len(list(DOCS.glob("*/*.md"))),
+    }
 
 
 @pytest.mark.req("NFR-SEC-08")

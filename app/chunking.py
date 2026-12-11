@@ -1,12 +1,13 @@
-"""Split a Markdown document into small, titled pieces for retrieval."""
+"""Split policy markdown into heading sections and overlapping word windows."""
 
 
 def split_sections(markdown: str) -> list[tuple[str, str]]:
-    """Return (heading, body) pairs. Text before the first heading is 'Overview'."""
+    """Group markdown lines by '## ' headings, ignoring standalone '# Title' lines."""
     sections: list[tuple[str, list[str]]] = [("Overview", [])]
-    for line in markdown.splitlines():
+    for raw in markdown.splitlines():
+        line = raw.strip()
         if line.startswith("## "):
-            sections.append((line[3:].strip(), []))
+            sections.append((line[3:].strip() or "Overview", []))
         elif not line.startswith("# "):
             sections[-1][1].append(line)
     return [
@@ -17,11 +18,11 @@ def split_sections(markdown: str) -> list[tuple[str, str]]:
 
 
 def split_words(text: str, max_words: int = 120, overlap: int = 20) -> list[str]:
-    """Cut long text into windows that share a few words at the edges."""
+    """Split text into overlapping word windows so facts across edges are preserved."""
     if overlap >= max_words:
         raise ValueError("overlap must be smaller than max_words")
     words = text.split()
-    pieces = []
+    pieces: list[str] = []
     start = 0
     while start < len(words):
         pieces.append(" ".join(words[start : start + max_words]))
@@ -32,8 +33,10 @@ def split_words(text: str, max_words: int = 120, overlap: int = 20) -> list[str]
 
 
 def chunk_document(markdown: str, max_words: int = 120) -> list[tuple[str, str]]:
+    """Return (section, text) chunks ready for embedding and citation."""
+    overlap = min(20, max_words // 4) if max_words > 1 else 0
     return [
-        (title, piece)
-        for title, body in split_sections(markdown)
-        for piece in split_words(body, max_words)
+        (section, piece)
+        for section, body in split_sections(markdown)
+        for piece in split_words(body, max_words=max_words, overlap=overlap)
     ]

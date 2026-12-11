@@ -51,3 +51,9 @@
 - Compared our rebuilt file against the reference (`scripts.lab compare 8`) and verified production-style sign-in (`200` with `HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure` cookie, and `401` on wrong password).
 - Executed the "Break it on purpose" check (`if correct:` -> `1 failed, 4 passed`, failing `test_account_locks_after_five_failures_then_opens`) and restored the lockout check afterward.
 - Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 9 – Work Done
+- Completed Lab 9 by removing `app/chunking.py` and `app/ingest.py`, rebuilding markdown section/overlap chunking (`split_sections`, `split_words`, `chunk_document`) and idempotent ingestion (`parse_front_matter`, `ingest_document` embedding outside the write lock and updating chunks + audit log atomically), and passing `scripts.lab check 9` (`7 passed`).
+- Added a custom policy document (`data/docs/acme/training-policy.md`), updated dynamic document count assertions in `tests/test_api.py` and `tests/test_scripts.py`, and ran `scripts.seed` twice (`1` document saved on run 1, `0` on run 2).
+- Executed the "Break it on purpose" check (`if False:` on `content_hash` -> `1 failed, 6 passed`, failing `test_saving_twice_changes_nothing`) and restored the hash check afterward.
+- Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).

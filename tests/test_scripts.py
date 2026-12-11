@@ -29,11 +29,13 @@ def test_the_gate_blocks_a_leak():
 
 @pytest.mark.req("NFR-REL-06")
 def test_backup_can_be_restored(services, tmp_path):
+    from scripts.seed import DOCS
+
     copy = tmp_path / "copy.db"
     backup(services.db.path, copy)
     result = restore_drill(copy)
     assert result["integrity_ok"] and result["audit_chain_intact"]
-    assert result["rows"]["documents"] == 8
+    assert result["rows"]["documents"] == len(list(DOCS.glob("*/*.md")))
 
 
 @pytest.mark.req("NFR-SEC-10")
