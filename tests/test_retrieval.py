@@ -12,6 +12,9 @@ CASES = [
     ("asha", "How fast must I acknowledge a severity 1 alert?", "oncall-policy"),
     ("farid", "Who approves large vendor payments?", "vendor-payments"),
     ("sunita", "When are leaver accounts disabled?", "access-runbook"),
+    ("asha", "Where must visitors register at the office?", "workplace-policy"),
+    ("asha", "What is the annual training allowance budget?", "training-policy"),
+    ("gita", "How many annual leave days does Globex provide?", "leave-policy"),
 ]
 
 

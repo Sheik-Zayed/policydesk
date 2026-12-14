@@ -57,3 +57,9 @@
 - Added a custom policy document (`data/docs/acme/training-policy.md`), updated dynamic document count assertions in `tests/test_api.py` and `tests/test_scripts.py`, and ran `scripts.seed` twice (`1` document saved on run 1, `0` on run 2).
 - Executed the "Break it on purpose" check (`if False:` on `content_hash` -> `1 failed, 6 passed`, failing `test_saving_twice_changes_nothing`) and restored the hash check afterward.
 - Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 10 – Work Done
+- Completed Lab 10 by removing `app/retrieval.py` and `app/evaluation.py`, rebuilding BM25, Reciprocal Rank Fusion (`RRF_K = 60`), hybrid `search()` with relevance gate, and evaluation metrics (`recall_at_k`, `mean_reciprocal_rank`, `precision_recall_f1`, `percentile`), and passing `scripts.lab check 10` (`6 passed`).
+- Ran `python -m scripts.bench_retrieval` (`100` chunks: `6.2 ms`, `1000` chunks: `75.4 ms`, `10000` chunks: `793.0 ms`) and added 3 custom retrieval test questions to `tests/test_retrieval.py`.
+- Executed the "Break it on purpose" check (`needed = 0` -> `1 failed, 5 passed`, failing `test_unrelated_questions_find_nothing`) and restored the gate afterward.
+- Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
