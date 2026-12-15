@@ -1,4 +1,4 @@
-"""Retry with backoff, and a circuit breaker that stops calling a broken service."""
+"""Retry with jittered backoff and a thread-safe circuit breaker for external providers."""
 
 import random
 import threading
@@ -14,20 +14,22 @@ def retry[T](
     base_delay: float = 0.5,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
-    """Try again only for temporary failures, waiting longer each time."""
+    """Retry only retryable ProviderErrors with exponential backoff and random jitter."""
+    if attempts < 1:
+        raise ValueError("attempts must be at least 1")
     for attempt in range(1, attempts + 1):
         try:
             return work()
         except ProviderError as error:
             if not error.retryable or attempt == attempts:
                 raise
-            # Random jitter stops many clients retrying at the same instant.
+            # Random jitter avoids synchronized retry storms across concurrent callers.
             sleep(base_delay * 2 ** (attempt - 1) * random.uniform(0.5, 1.5))
-    raise ValueError("attempts must be at least 1")
+    raise AssertionError("unreachable")
 
 
 class CircuitBreaker:
-    """closed: calls pass. open: fail at once. half-open: let one trial through."""
+    """closed: allow calls; open: fail fast; half-open: permit one trial call."""
 
     def __init__(
         self,

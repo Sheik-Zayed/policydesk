@@ -63,3 +63,8 @@
 - Ran `python -m scripts.bench_retrieval` (`100` chunks: `6.2 ms`, `1000` chunks: `75.4 ms`, `10000` chunks: `793.0 ms`) and added 3 custom retrieval test questions to `tests/test_retrieval.py`.
 - Executed the "Break it on purpose" check (`needed = 0` -> `1 failed, 5 passed`, failing `test_unrelated_questions_find_nothing`) and restored the gate afterward.
 - Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 11 – Work Done
+- Completed Lab 11 by removing `app/resilience.py`, rebuilding `retry()` (retryable `ProviderError` only, exponential backoff + random jitter, injectable `sleep`) and thread-safe `CircuitBreaker` (`closed`/`open`/`half-open` with one trial call and injectable `clock`), and passing `scripts.lab check 11` (`12 passed`).
+- Compared our rebuilt file against the reference (`scripts.lab compare 11`), reviewed `GeminiModel` thinking-token billing (`total_output_tokens + total_thought_tokens`), and verified degraded fallback against an unreachable endpoint (`status: "degraded"`, `0` tokens, closest passages + citations).
+- Completed the Day 11 concurrency/backup-provider drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
