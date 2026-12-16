@@ -29,3 +29,7 @@ Assets: documents, accounts, questions, tickets, API keys, budget, audit log.
 
 ## Agent risks (OWASP Agentic Top 10)
 Most relevant: goal hijack, tool misuse, privilege abuse, memory poisoning, human trust exploitation. The agent keeps no memory between requests, acts with the signed-in user's rights and shows the exact ticket text before approval.
+
+## Design review risks
+- **Unstructured PII and paraphrased leaks:** `mask_pii` only masks email, PAN, 12-digit ID, and Indian phone patterns—names, street addresses, and non-standard identifiers pass through to external model providers, and `check_answer` cannot catch paraphrased system prompt leaks.
+- **Per-process limits under horizontal scaling:** Because `RateLimiter` and `TTLCache` live in process memory, running multiple server instances without Redis weakens burst/cost protection during a traffic spike.

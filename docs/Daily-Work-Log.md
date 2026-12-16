@@ -68,3 +68,10 @@
 - Completed Lab 11 by removing `app/resilience.py`, rebuilding `retry()` (retryable `ProviderError` only, exponential backoff + random jitter, injectable `sleep`) and thread-safe `CircuitBreaker` (`closed`/`open`/`half-open` with one trial call and injectable `clock`), and passing `scripts.lab check 11` (`12 passed`).
 - Compared our rebuilt file against the reference (`scripts.lab compare 11`), reviewed `GeminiModel` thinking-token billing (`total_output_tokens + total_thought_tokens`), and verified degraded fallback against an unreachable endpoint (`status: "degraded"`, `0` tokens, closest passages + citations).
 - Completed the Day 11 concurrency/backup-provider drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 12 – Work Done
+- Completed Lab 12 by removing `app/guardrails.py` and `app/privacy.py`, rebuilding prompt-injection checks, question normalization/length checks, tag escaping, answer citation/canary/link/HTML validation, and structured PII masking (`EMAIL`, `PAN`, `ID_NUMBER`, `PHONE`), and passing `scripts.lab check 12` (`16 passed`).
+- Tested 5 new prompt-injection/bypass sentences against `looks_like_injection()` and `RagService.ask()` to verify defense-in-depth when regexes are bypassed.
+- Updated `docs/threat-model.md` with design-review risks (unstructured PII / paraphrased leaks and per-process limits at scale) and completed the Day 12 design review drill.
+- Executed the "Break it on purpose" check (`if False:` on citation validation -> `2 failed, 14 passed`, failing `test_only_safe_cited_answers_pass`) and restored the check afterward.
+- Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
