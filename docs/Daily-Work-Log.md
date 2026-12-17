@@ -75,3 +75,9 @@
 - Updated `docs/threat-model.md` with design-review risks (unstructured PII / paraphrased leaks and per-process limits at scale) and completed the Day 12 design review drill.
 - Executed the "Break it on purpose" check (`if False:` on citation validation -> `2 failed, 14 passed`, failing `test_only_safe_cited_answers_pass`) and restored the check afterward.
 - Ran and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 13 – Work Done
+- Completed Lab 13 by removing `app/rag.py`, `app/cache.py`, and `app/cost.py`, rebuilding `TTLCache` / `cache_key`, token cost/monthly budget helpers (`cost_usd`, `month_start`, `tokens_this_month`), and `RagService` (check -> permission-filtered search -> `not_found` free exit -> access-scoped cache -> budget -> model -> citation/canary check -> interaction record), and passing `scripts.lab check 13` (`14 passed`).
+- Demonstrated repeat-question caching (`first: cached=False, tokens=268/18` -> `second: cached=True, tokens=0/0`).
+- Executed the "Break it on purpose" check (removing tenant/admin/departments from `cache_key` -> `1 failed, 13 passed`, failing `test_cache_is_not_shared_across_access_groups`) and restored `cache_key` afterward.
+- Completed the Day 13 cache-key drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).

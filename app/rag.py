@@ -1,4 +1,4 @@
-"""Answer a question from the documents this user may read, with citations."""
+"""Answer policy questions from permitted chunks with caching, budget, and citations."""
 
 import secrets
 import time
@@ -54,7 +54,7 @@ def _citations(hits: list[Hit], numbers: list[int]) -> tuple[Citation, ...]:
 
 
 def _spent(answer: Answer, reply: Completion) -> Answer:
-    """Record what the model call cost, even if its answer was rejected."""
+    """Attach token usage from the model call even when the reply was rejected."""
     return replace(
         answer,
         model=reply.model,
@@ -78,17 +78,16 @@ class RagService:
         self.canary = "canary-" + secrets.token_hex(8)
 
     def find(self, user: User, question: str) -> list[Hit]:
-        """Search only what this user may read."""
+        """Search only chunks permitted for this user's tenant and departments."""
         with self.db.session() as conn:
             chunks = repo.readable_chunks(conn, user, self.embedder.name)
-        # A safety net: never pass a poisoned passage to the model.
         chunks = [c for c in chunks if not looks_like_injection(c.text)]
         if not chunks:
             return []
         try:
             vector = self.embedder.embed([question], "query")[0]
         except ProviderError:
-            vector = []  # keyword search still works
+            vector = []
         return search(question, vector, chunks, self.embedder.min_similarity)
 
     def ask(self, user: User, question: str) -> Answer:
@@ -104,11 +103,11 @@ class RagService:
             return Answer("blocked", BLOCKED)
         hits = self.find(user, question)
         if not hits:
-            return Answer("not_found", NOT_FOUND)  # no model call, no cost
+            return Answer("not_found", NOT_FOUND)
         with self.db.session() as conn:
             version = repo.corpus_version(conn, user.tenant_id)
             used = tokens_this_month(conn, user.tenant_id, self.clock())
-        # The key includes access rights, so answers never cross departments.
+        # Cache key isolates by tenant, admin flag, and readable departments.
         key = cache_key(
             user.tenant_id,
             user.role == "admin",
@@ -139,7 +138,7 @@ class RagService:
         return _spent(self._degraded(hits, "The AI answer failed a safety check."), reply)
 
     def _degraded(self, hits: list[Hit], reason: str) -> Answer:
-        """Still useful without the model: show the passages themselves."""
+        """Fallback when the model is unavailable or rejected: show matching passages."""
         numbers = list(range(1, len(hits) + 1))
         passages = "\n".join(
             f"[{n}] {h.chunk.text[:240]}" for n, h in zip(numbers, hits, strict=True)

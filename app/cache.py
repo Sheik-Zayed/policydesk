@@ -1,4 +1,4 @@
-"""A small thread-safe cache with expiry. In many servers, use Redis instead."""
+"""Thread-safe LRU cache with TTL expiry for RAG answers."""
 
 import hashlib
 import json
@@ -10,6 +10,7 @@ from typing import Any
 
 
 def cache_key(*parts: object) -> str:
+    """Create a deterministic SHA-256 cache key from structured parts."""
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
@@ -20,7 +21,9 @@ class TTLCache:
         max_items: int = 1000,
         clock: Callable[[], float] = time.monotonic,
     ):
-        self.ttl, self.max_items, self.clock = ttl_seconds, max_items, clock
+        self.ttl = ttl_seconds
+        self.max_items = max_items
+        self.clock = clock
         self._items: OrderedDict[str, tuple[float, Any]] = OrderedDict()
         self._lock = threading.Lock()
 
@@ -38,7 +41,7 @@ class TTLCache:
             self._items[key] = (self.clock() + self.ttl, value)
             self._items.move_to_end(key)
             while len(self._items) > self.max_items:
-                self._items.popitem(last=False)  # drop the least recently used
+                self._items.popitem(last=False)
 
     def clear(self) -> None:
         with self._lock:

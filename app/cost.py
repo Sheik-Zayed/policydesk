@@ -1,4 +1,4 @@
-"""Token costs and a monthly budget per organisation."""
+"""Token cost calculation and per-tenant monthly budget tracking."""
 
 import datetime as dt
 import sqlite3
