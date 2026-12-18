@@ -1,4 +1,4 @@
-"""Build the web application: routes, security checks, errors and static files."""
+"""Starlette web application: Gateway middleware, error handling, routes, and static UI."""
 
 import importlib
 import pkgutil
@@ -41,7 +41,7 @@ def error_response(status: int, code: str, message: str) -> JSONResponse:
 
 
 class Gateway(BaseHTTPMiddleware):
-    """Runs around every request: id, size and CSRF checks, headers, metrics, log."""
+    """Wrap every request with request id, size/CSRF checks, headers, metrics, and logs."""
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         app_services: Services = request.app.state.services
@@ -50,12 +50,12 @@ class Gateway(BaseHTTPMiddleware):
         started = time.perf_counter()
         try:
             response = self.refuse(request, app_services) or await call_next(request)
-        except Exception as error:  # never send internal details to the browser
+        except Exception as error:
             log.error("unhandled", extra={"fields": {"error_type": type(error).__name__}})
             response = error_response(500, "server_error", "Something went wrong.")
         seconds = time.perf_counter() - started
-        # Unknown paths share one label, so metrics cannot grow without limit.
         path = request.url.path
+        # Collapse unknown URLs under 'other' so metric cardinality stays bounded.
         route = path if path in request.app.state.paths else "other"
         app_services.metrics.inc(
             "http_requests_total", route=route, status=str(response.status_code)
@@ -88,7 +88,6 @@ class Gateway(BaseHTTPMiddleware):
         length = request.headers.get("content-length", "0")
         if not length.isdigit() or int(length) > app_services.settings.max_body_bytes:
             return error_response(413, "too_large", "The request is too large.")
-        # CSRF: another website cannot add a custom header without our permission.
         uses_cookie = not request.headers.get("authorization")
         if uses_cookie and request.headers.get("x-requested-with") != "policydesk":
             return error_response(403, "csrf_check", "Missing X-Requested-With header.")

@@ -81,3 +81,8 @@
 - Demonstrated repeat-question caching (`first: cached=False, tokens=268/18` -> `second: cached=True, tokens=0/0`).
 - Executed the "Break it on purpose" check (removing tenant/admin/departments from `cache_key` -> `1 failed, 13 passed`, failing `test_cache_is_not_shared_across_access_groups`) and restored `cache_key` afterward.
 - Completed the Day 13 cache-key drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 14 – Work Done
+- Completed Lab 14 by removing `app/ratelimit.py` and `app/main.py`, rebuilding thread-safe token-bucket `RateLimiter`, `Gateway` middleware (request IDs, body size limit, CSRF header check, security headers, safe error JSON, metrics, logs), `discover_routes()`, `StaticFiles` mounting, and `create_app()`, and passing `scripts.lab check 14` (`26 passed`).
+- Compared our rebuilt files against the reference (`scripts.lab compare 14`) and probed a live `uvicorn` server with bad requests (`401` unauthenticated, `403` missing CSRF header, `403` wrong role, `422` invalid input, `413` body too large).
+- Completed the Day 14 status-code and API-versioning drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
