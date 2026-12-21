@@ -86,3 +86,9 @@
 - Completed Lab 14 by removing `app/ratelimit.py` and `app/main.py`, rebuilding thread-safe token-bucket `RateLimiter`, `Gateway` middleware (request IDs, body size limit, CSRF header check, security headers, safe error JSON, metrics, logs), `discover_routes()`, `StaticFiles` mounting, and `create_app()`, and passing `scripts.lab check 14` (`26 passed`).
 - Compared our rebuilt files against the reference (`scripts.lab compare 14`) and probed a live `uvicorn` server with bad requests (`401` unauthenticated, `403` missing CSRF header, `403` wrong role, `422` invalid input, `413` body too large).
 - Completed the Day 14 status-code and API-versioning drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 15 – Work Done
+- Completed Lab 15 by removing `app/ml/triage.py`, rebuilding `load_rows()`, `build_pipeline()` (char 3–5 gram TF-IDF + LogisticRegression), gated `train()` (macro F1 >= `0.75` and beating baseline), SHA-256-verified `Triage` loader, `REVIEW_BELOW = 0.40` human-review fallback, and `load_triage()`, and passing `scripts.lab check 15` (`7 passed`).
+- Compared our rebuilt file against the reference (`scripts.lab compare 15`), re-trained `var/model` (`macro F1: 0.771` on 40 holdout rows), and evaluated on 20 newly written test tickets in `data/tickets_fresh.csv` (`0.75` raw accuracy / `0.744` macro F1; `0.778` accuracy on the 18 routed tickets with 2 sent to `needs_review`).
+- Executed the "Break it on purpose" check (`REVIEW_BELOW = 0.0` -> `1 failed, 6 passed`, failing `test_unclear_text_goes_to_a_person`) and restored `REVIEW_BELOW = 0.40` afterward.
+- Completed the Day 15 ML evaluation/drift drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
