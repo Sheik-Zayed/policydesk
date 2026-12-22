@@ -1,4 +1,4 @@
-"""Support tickets. The same request sent twice creates only one ticket."""
+"""Idempotent support tickets with PII masking, ML triage, and audit logging."""
 
 import secrets
 import sqlite3
@@ -16,7 +16,9 @@ class TicketService:
     def __init__(
         self, db: Database, clock: Callable[[], float], classify: Classifier | None = None
     ):
-        self.db, self.clock, self.classify = db, clock, classify
+        self.db = db
+        self.clock = clock
+        self.classify = classify
 
     def create(self, user: User, title: str, body: str, key: str) -> dict[str, object]:
         with self.db.session(write=True) as conn:
@@ -25,7 +27,7 @@ class TicketService:
     def create_in(
         self, conn: sqlite3.Connection, user: User, title: str, body: str, key: str
     ) -> dict[str, object]:
-        """Use inside a transaction the caller already opened."""
+        """Create a ticket inside the caller's write transaction, at most once per key."""
         title, body = " ".join(title.split()), body.strip()
         if not 5 <= len(title) <= 80 or not 10 <= len(body) <= 1000:
             raise Invalid("Title needs 5 to 80 characters and details 10 to 1000.")
@@ -60,7 +62,7 @@ class TicketService:
         return {**dict(row), "created": bool(inserted)}
 
     def list_for(self, user: User) -> list[dict[str, object]]:
-        """Employees see their own tickets. Support and admins see the organisation's."""
+        """Employees see only their tickets; support and admins see the whole tenant."""
         sql = "SELECT id, title, category, status FROM tickets WHERE tenant_id = ?"
         params = [user.tenant_id]
         if user.role == "employee":

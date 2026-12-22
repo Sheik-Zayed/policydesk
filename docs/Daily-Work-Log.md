@@ -92,3 +92,9 @@
 - Compared our rebuilt file against the reference (`scripts.lab compare 15`), re-trained `var/model` (`macro F1: 0.771` on 40 holdout rows), and evaluated on 20 newly written test tickets in `data/tickets_fresh.csv` (`0.75` raw accuracy / `0.744` macro F1; `0.778` accuracy on the 18 routed tickets with 2 sent to `needs_review`).
 - Executed the "Break it on purpose" check (`REVIEW_BELOW = 0.0` -> `1 failed, 6 passed`, failing `test_unclear_text_goes_to_a_person`) and restored `REVIEW_BELOW = 0.40` afterward.
 - Completed the Day 15 ML evaluation/drift drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 16 – Work Done
+- Completed Lab 16 by removing `app/agent.py` and `app/tickets.py`, rebuilding idempotent `TicketService` (`create`, `create_in`, `list_for`, PII masking, ML triage, audit log) and bounded `AgentService` (3-tool allowlist, strict Pydantic `extra="forbid"` schemas, 4-step / 6,000-token / repeat-call limits, 5-minute single-use `pending_actions` confirmation claimed in the same transaction as ticket creation), and passing `scripts.lab check 16` (`18 passed`).
+- Compared our rebuilt files against the reference (`scripts.lab compare 16`) and verified the live Helpdesk 3-step approval flow (`POST /api/agent` -> `needs_approval`, `POST /api/agent/confirm` -> `201`, token replay -> `404`).
+- Completed the Day 16 agent security drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+ṆṆ

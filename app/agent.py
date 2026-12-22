@@ -1,8 +1,4 @@
-"""A small agent: the model proposes, the code decides.
-
-Limits: allowed tools only, checked arguments, a step limit, a token limit, and
-a person's approval before anything is changed.
-"""
+"""Bounded helpdesk agent: allowlisted tools, strict schemas, and human approval."""
 
 import json
 import secrets
@@ -13,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app import repo
 from app.cost import cost_usd, tokens_this_month
-from app.domain import NotFound, ProviderError, User
+from app.domain import Completion, NotFound, ProviderError, User
 from app.guardrails import check_question, escape_data, looks_like_injection
 from app.privacy import mask_pii
 from app.rag import RagService
@@ -144,7 +140,7 @@ class AgentService:
         return AgentResult("stopped", "The step limit was reached.", steps)
 
     def confirm(self, user: User, token: str) -> dict[str, object]:
-        """Run an approved action once. The token works for one user, one time."""
+        """Execute a pending write once; the token is per-user and expires in 5 minutes."""
         with self.db.session(write=True) as conn:
             claimed = conn.execute(
                 "UPDATE pending_actions SET used = 1 WHERE token = ? AND user_id = ? "
@@ -157,7 +153,7 @@ class AgentService:
                 "SELECT args_json FROM pending_actions WHERE token = ?", (token,)
             ).fetchone()
             args = TicketArgs.model_validate_json(row["args_json"])
-            # Same transaction: if the ticket fails, the approval is not used up.
+            # Same transaction guarantees failed writes do not consume the approval token.
             return self.tickets.create_in(conn, user, args.title, args.body, token)
 
     def _read(self, user: User, name: str, args: Args) -> str:
@@ -192,8 +188,8 @@ class AgentService:
             {"token": token, "tool": name, "args": args.model_dump()},
         )
 
-    def _record(self, user: User, request: str, reply) -> None:
-        """Count agent tokens in the same ledger as answers."""
+    def _record(self, user: User, request: str, reply: Completion) -> None:
+        """Record agent model usage against the tenant's monthly token ledger."""
         with self.db.session(write=True) as conn:
             conn.execute(
                 "INSERT INTO interactions VALUES (?, ?, ?, ?, 'agent', ?, ?, ?, ?, ?, 0, ?)",
