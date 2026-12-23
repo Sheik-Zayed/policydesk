@@ -1,7 +1,6 @@
-"""Model Context Protocol server: lets an AI tool use PolicyDesk, read-only.
+"""Read-only Model Context Protocol (MCP) server scoped to one configured user.
 
-It acts as ONE signed-in user (MCP_USER_EMAIL) and keeps that user's access rights.
-Run: python -m app.mcp_server
+Run over stdio: python -m app.mcp_server
 """
 
 import os
@@ -23,7 +22,7 @@ def build_server(services: Services, user: User) -> MCPServer:
 
     @server.tool()
     def search_documents(query: str) -> str:
-        """Search the policy documents this user may read."""
+        """Search policy documents that the configured user is allowed to read."""
         hits = services.rag.find(user, query[:500])
         return (
             "\n".join(f"{h.chunk.doc_title} / {h.chunk.section}: {h.chunk.text}" for h in hits)
@@ -32,7 +31,7 @@ def build_server(services: Services, user: User) -> MCPServer:
 
     @server.tool()
     def list_my_tickets() -> str:
-        """List support tickets visible to this user."""
+        """List support tickets visible to the configured user."""
         rows = TicketService(services.db, services.clock).list_for(user)
         return (
             "\n".join(f"{r['id']} {r['title']} [{r['status']}]" for r in rows) or "No tickets."
@@ -49,7 +48,8 @@ def main() -> None:
         found = repo.get_login_row(conn, email)
     if not found:
         raise SystemExit("Set MCP_USER_EMAIL to an existing user. Run the seed script first.")
-    build_server(services, found[0]).run("stdio")  # stdout carries the protocol
+    # stdout is reserved exclusively for MCP stdio JSON-RPC messages.
+    build_server(services, found[0]).run("stdio")
 
 
 if __name__ == "__main__":
