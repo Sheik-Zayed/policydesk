@@ -119,3 +119,9 @@
 - Ran `python -m scripts.mcp_check` over `stdio`, confirming both read-only tools and the annual leave policy response for `asha@acme.example`, and compared our file against the reference (`scripts.lab compare 17`).
 - Executed the "Break it on purpose" check (renaming `list_my_tickets` to `delete_all_tickets` -> `1 failed, 2 passed`, failing `test_only_read_tools_are_offered`) and restored `list_my_tickets` afterward.
 - Completed the Day 17 MCP scaling/safety drills and passed all lint, type, evaluation, traceability, secret-scan, and `pytest` checks (`150 passed`).
+
+## Day 18 – Work Done
+- Ran `python -m scripts.lab start 18` to remove `web/src/styles.css` and rebuilt an accessible stylesheet from scratch with all 9 color variables (`--ink`, `--muted`, `--paper`, `--page`, `--brand`, `--on-brand`, `--good`, `--bad`, `--line`) meeting >= 4.5 contrast across all UI pairs, `:focus-visible` keyboard outlines, system fonts, and a responsive layout down to `360px` width.
+- Executed `npm run typecheck`, `npm run build`, `python -m scripts.ui_check`, `python -m scripts.lab check 18` (`3 passed`), and `python -m scripts.lab compare 18` (and verified `playwright` is not installed for optional `scripts.browser_check`).
+- Performed the "Break it on purpose" check by temporarily lowering `--muted` to `#a8b3bd` (`1 failed, 2 passed` on `tests/test_web.py`, flagging `low contrast muted on paper: 2.1` and `low contrast muted on page: 2.0`), then restored `--muted` to `#4b5563`.
+- Answered the Day 18 UI/UX drills (first-time Ask page trust cues and `"the AI is unavailable"` fallback screen design) and verified all lint, type, evaluation, traceability, secret-scan, UI, and `pytest` checks pass.
